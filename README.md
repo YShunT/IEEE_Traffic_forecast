@@ -1,68 +1,75 @@
-# 2026 IEEE Big Data-Traffic Flow Bench
-[2026 IEEE Big Data Cup](https://bigdataieee.org/BigData2026/cup/) の高速道路交通ベンチマーク（Kaggle）に取り組むリポジトリ。10の方向別コリドーの5分間隔データ（合成）から、交通状態の再構築・渋滞予測・物理的整合性・OD推定の4タスクを解く。
+<div align="center">
 
-## 結果
+<h1>2026 IEEE Big Data-Traffic Flow Bench</h1>
 
-| Public | Private | 順位 |
+**Highway Traffic Benchmark (2026 IEEE Big Data Cup)**
+
+[![Competition Page](https://img.shields.io/badge/Competition_Page-Kaggle-20BEFF?style=for-the-badge&logo=kaggle&logoColor=white)](https://www.kaggle.com/competitions/2026-ieee-big-data-traffic-flow-bench)
+
+🔥 *Solving four tasks (traffic state reconstruction, congestion prediction, physical consistency, and OD estimation) from synthetic 5-minute data on 10 directional corridors.*
+
+<table>
+  <tr>
+    <td align="center" width="170">🏆 <b>Rank</b></td>
+    <td align="center" width="170"><b>Private</b></td>
+    <td align="center" width="170">Public</td>
+  </tr>
+  <tr>
+    <td align="center"><h3>111 / 801</h3></td>
+    <td align="center"><h3>0.87105</h3></td>
+    <td align="center"><h3>0.87309</h3></td>
+  </tr>
+</table>
+
+Kaggle competition of the [2026 IEEE Big Data Cup](https://bigdataieee.org/BigData2026/cup/) · **Top 13.9%**
+
+</div>
+
+## Results
+
+| Public | Private | Rank |
 | ---: | ---: | :--- |
 | 0.87309 | 0.87105 | 111 / 801 |
 
+### Public Baseline Score Breakdown
 
-## タスク
-合計スコアは4タスクの加重和。各タスクは10パネルで計算し、コリドーの2方向を平均してから5コリドーを平均する。
+Reference values on validation, as listed in the organizers' [BASELINES.md](https://github.com/jacky850/trafficflowbench-public/blob/main/docs/BASELINES.md). Each contribution is computed as "weight × score." Per-task scores are not disclosed for the EXP00 Kaggle submission.
+
+| Task | Weight | Baseline score | Contribution to total |
+| :--- | ---: | ---: | ---: |
+| 1 State reconstruction | 0.35 | 0.6929 | 0.2425 |
+| 2 Congestion prediction | 0.30 | 0.3017 | 0.0905 |
+| 3 Physical consistency | 0.15 | 0.3549 | 0.0532 |
+| 4 OD estimation | 0.20 | 0.8359 | 0.1672 |
+| **Total** | **1.00** | — | **0.5534** |
+
+## Competition Overview
+
+### Tasks
+
+The total score is a weighted sum of the four tasks. Each task is computed on 10 panels: the two directions of each corridor are averaged first, and then the 5 corridors are averaged.
 
 $$
 S_{\mathrm{total}} = 0.35\,S_{\mathrm{state}} + 0.30\,S_{\mathrm{queue}} + 0.15\,S_{\mathrm{physics}} + 0.20\,S_{\mathrm{ODME}}
 $$
 
-| タスク | 重み | 内容 | ローカルの CV |
+| Task | Weight | Description | Local CV |
 | :--- | ---: | :--- | :--- |
-| 1 状態再構築 | 0.35 | 空欄にされたセルの速度・交通量を復元（速度 RMSE と車線あたり交通量 RMSE） | `S_state`：train の最後の1か月（2031-02）で検証 |
-| 2 渋滞予測 | 0.30 | 60分の履歴から30分先の渋滞（0/1）を予測（時空間 IoU） | EXP07：2月の擬似窓・代理教師によるIoU（ongoing 390窓、onset 235窓）。参考値として使用 |
-| 3 物理整合性 | 0.15 | Task1 の値が基本図と車両保存則に従うか（提出行なし） | `S_FD` と、ローカルの近似の `S_LWR`（境界流量が非公開のため。EXP03 から） |
-| 4 OD推定 | 0.20 | リンクカウントと弱い事前値から経路交通量を推定 | `S_link` のみ（ほかは真の経路交通量が非公開） |
+| 1 State reconstruction | 0.35 | Restore speed and flow in masked cells (speed RMSE and per-lane flow RMSE) | `S_state`: validated on the last month of train (2031-02) |
+| 2 Congestion prediction | 0.30 | Predict congestion (0/1) 30 minutes ahead from 60 minutes of history (spatiotemporal IoU) | EXP07: IoU on pseudo windows in February with proxy labels (ongoing 390 windows, onset 235 windows). Used as a reference |
+| 3 Physical consistency | 0.15 | Whether Task 1 values follow the fundamental diagram and vehicle conservation (no submission rows) | `S_FD` and a local approximation of `S_LWR` (since boundary flows are not public; from EXP03) |
+| 4 OD estimation | 0.20 | Estimate path flows from link counts and weak priors | `S_link` only (the others require true path flows, which are not public) |
 
-## 公開ベースラインのスコア内訳
+## Approach
 
-配布元の [BASELINES.md](https://github.com/jacky850/trafficflowbench-public/blob/main/docs/BASELINES.md) に掲載された validation の参考値。寄与は「重み × スコア」で計算した。EXP00 の Kaggle 提出ではタスク別スコアは公開されない。
+### Tasks 1 & 3
 
-| タスク | 重み | ベースラインのスコア | 合計への寄与 |
-| :--- | ---: | ---: | ---: |
-| 1 状態再構築 | 0.35 | 0.6929 | 0.2425 |
-| 2 渋滞予測 | 0.30 | 0.3017 | 0.0905 |
-| 3 物理整合性 | 0.15 | 0.3549 | 0.0532 |
-| 4 OD推定 | 0.20 | 0.8359 | 0.1672 |
-| **合計** | **1.00** | — | **0.5534** |
+A single 2D U-Net over time × road is trained across all panels to restore masked speed and flow. It also outputs density, pulling the answer toward consistency with density, which also raises the Task 3 (physical consistency) score.
 
-パブリック LB は validation（2031-03）、プライベート LB は private（2031-04）で採点される。
+### Task 2
 
-## 手法
+Segments where congestion is about to start (onset) and segments where it is already ongoing (ongoing) are predicted separately. For both, the probabilities of LightGBM and a time-series model on the road graph (DCRNN-style), among others, are averaged and thresholded at 0.5 to decide congestion.
 
-### タスク 1・3
-時間×道路の 2 次元 U-Net を全パネル共通で 1 つ学習し、空欄の速度・交通量を復元する。密度も出力させて答えを密度と整合する方へ寄せ、Task 3（物理整合性）の点数も上げる。
+### Task 4
 
-### タスク 2
-渋滞がこれから始まる区間（onset）とすでに続いている区間（ongoing）を別々に予測する。どちらも LightGBM と、道路グラフ上の時系列モデル（DCRNN 型）などの確率を平均し、0.5 で切って渋滞の有無を決める。
-
-### タスク 4
-区間交通量と事前値から、経路交通量を事前値つきの非負最小二乗で解く。
-
-## コード構成
-
-```text
-src/
-├── main.py            入口（工程の一覧）
-├── run.py             全工程の実行（CPU と GPU の工程を並行）
-├── submit.py          提出ファイルの組み立て
-├── config.json        設定
-├── core/              設定・定数・出力先（config.py）、デバイス・GPU・ログ（runtime.py）
-├── data/              配布データの読み込み（release.py）、パネルの配列（panel.py）
-├── task1_3/           U-Net：材料（data）→ GPU 上の配列（store）→ モデル（model）→ 学習（train）→ 工程（part）
-├── task2/
-│   ├── dcrnn.py       共通の DCRNN 型モデル
-│   ├── onset_place/   共通（data）、GBM（gbm）、DCRNN の入力（dcrnn_data）と工程（dcrnn）
-│   ├── onset_signs/   共通（features）、GBM（gbm）、DCRNN（dcrnn）
-│   ├── onset_mix.py   onset の混合
-│   └── ongoing/       共通（common）、GBM・DCRNN・U-Net、平均（ensemble）
-└── task4.py           非負最小二乗
-```
+Path flows are solved from segment flows and priors with prior-regularized non-negative least squares.
